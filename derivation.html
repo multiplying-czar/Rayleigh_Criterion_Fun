@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Rayleigh Criterion — the derivation</title>
+<meta name="description" content="Where 1.22 λ/D comes from: Fraunhofer diffraction of a circular aperture, the Bessel function J₁, the Airy pattern, and the Rayleigh criterion derived from first principles." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --field:#070b14; --panel:#0e1524; --panel-edge:#1c2740;
+    --ink:#dce3ee; --mute:#7c8aa5; --mute-2:#55617a;
+    --src-a:#56c7e8; --src-b:#f5a65b; --sum:#7df9a6; --rayleigh:#ff5d8f;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #0d1730 0%, var(--field) 60%) fixed, var(--field);
+    color:var(--ink);
+    font-family:"IBM Plex Sans",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    line-height:1.65; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:820px;margin:0 auto;padding:0 22px 90px;}
+
+  /* nav */
+  .nav{
+    max-width:820px;margin:0 auto;padding:20px 22px;
+    display:flex;align-items:center;gap:8px;
+    font-family:"IBM Plex Mono",monospace;font-size:12.5px;
+  }
+  .nav a{
+    color:var(--mute);text-decoration:none;padding:8px 13px;border-radius:8px;
+    border:1px solid transparent;letter-spacing:.04em;transition:.15s;
+  }
+  .nav a:hover{color:var(--ink);background:#131c30;}
+  .nav a.active{color:var(--ink);border-color:var(--panel-edge);background:#0e1524;}
+  .nav .spacer{flex:1;}
+  .nav .brand{color:var(--mute-2);letter-spacing:.14em;text-transform:uppercase;font-size:11px;}
+
+  /* header */
+  .eyebrow{
+    font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.22em;
+    text-transform:uppercase;color:var(--mute);margin:34px 0 16px;
+    display:flex;align-items:center;gap:12px;
+  }
+  .eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--rayleigh);box-shadow:0 0 12px var(--rayleigh);}
+  h1{font-weight:600;font-size:clamp(28px,5vw,46px);line-height:1.06;letter-spacing:-.02em;margin:0 0 16px;}
+  h1 em{font-style:normal;color:var(--rayleigh);}
+  .standfirst{color:var(--mute);font-size:clamp(15px,2.1vw,18px);margin:0 0 10px;}
+
+  /* sections */
+  h2{
+    font-weight:600;font-size:clamp(20px,3vw,26px);margin:52px 0 6px;letter-spacing:-.01em;
+    display:flex;align-items:baseline;gap:12px;
+  }
+  h2 .num{
+    font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--rayleigh);
+    border:1px solid var(--panel-edge);border-radius:6px;padding:2px 8px;flex:none;
+  }
+  h3{font-family:"IBM Plex Mono",monospace;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--src-a);margin:30px 0 6px;}
+  p{margin:14px 0;}
+  p b{color:var(--ink);}
+  .lead{color:var(--mute);}
+  a.inline{color:var(--src-a);}
+
+  /* figures */
+  figure{margin:26px 0;padding:0;}
+  figure img{width:100%;display:block;border:1px solid var(--panel-edge);border-radius:12px;background:var(--field);}
+  figcaption{
+    font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--mute-2);
+    margin-top:10px;line-height:1.5;
+  }
+  figcaption b{color:var(--mute);font-weight:500;}
+
+  /* callout / key result */
+  .key{
+    margin:24px 0;padding:16px 20px;border-left:3px solid var(--rayleigh);
+    background:#12101a;border-radius:0 10px 10px 0;
+  }
+  .key .lab{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--rayleigh);margin-bottom:6px;}
+
+  /* math scroll on mobile */
+  mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%;}
+
+  /* aperture diagram */
+  .diagram{margin:26px 0;border:1px solid var(--panel-edge);border-radius:12px;background:#0a111f;padding:14px;}
+  .diagram svg{width:100%;height:auto;display:block;}
+
+  /* next-page card */
+  .cta{
+    margin-top:60px;border:1px solid var(--panel-edge);border-radius:14px;
+    background:linear-gradient(180deg,var(--panel),#0b1220);padding:26px;
+    display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;
+  }
+  .cta .t{font-weight:600;font-size:19px;}
+  .cta .s{color:var(--mute);font-size:14px;margin-top:4px;}
+  .cta a{
+    font-family:"IBM Plex Mono",monospace;font-size:13px;color:#1a0710;background:var(--rayleigh);
+    text-decoration:none;padding:12px 18px;border-radius:9px;font-weight:600;white-space:nowrap;
+  }
+  .cta a:hover{background:#ff7aa3;}
+  footer{margin-top:40px;font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--mute-2);}
+  hr{border:0;border-top:1px solid var(--panel-edge);margin:44px 0;}
+
+  @media (max-width:560px){ .nav{flex-wrap:wrap;} }
+</style>
+<script>
+  window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']]},
+    svg:{fontCache:'global'}, chtml:{scale:1.02}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" async></script>
+</head>
+<body>
+
+<nav class="nav">
+  <a href="index.html">Interactive</a>
+  <a href="derivation.html" class="active">The derivation</a>
+  <span class="spacer"></span>
+  <span class="brand">Diffraction limit</span>
+</nav>
+
+<div class="wrap">
+
+  <p class="eyebrow"><span class="dot"></span> From first principles</p>
+  <h1>Where <em>1.22 λ/D</em> comes from</h1>
+  <p class="standfirst">The interactive page shows <em style="color:var(--rayleigh);font-style:normal;">that</em> the dip vanishes. This page shows <b style="color:var(--ink)">why</b> — starting from the diffraction of light at a circular hole, passing through the Bessel function, and landing on the Rayleigh criterion and its famous constant.</p>
+
+  <!-- ======================================================= -->
+  <h2><span class="num">01</span> Light through a round hole</h2>
+  <p class="lead">A perfect point source imaged through a lens or aperture does not focus to a point. The wave is clipped by the finite opening, and clipping a wave makes it spread — this is diffraction. For a circular aperture of diameter $D$, illuminated by a plane wave of wavelength $\lambda$, we want the intensity pattern on a distant screen as a function of the angle $\theta$ measured from the axis.</p>
+
+  <div class="diagram">
+    <svg viewBox="0 0 720 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Plane wave hitting a circular aperture of diameter D and diffracting to angle theta on a distant screen">
+      <!-- incoming plane wavefronts -->
+      <g stroke="#56c7e8" stroke-width="1.5" opacity="0.5">
+        <line x1="30" y1="40" x2="30" y2="220"/>
+        <line x1="60" y1="40" x2="60" y2="220"/>
+        <line x1="90" y1="40" x2="90" y2="220"/>
+      </g>
+      <text x="30" y="30" fill="#7c8aa5" font-family="monospace" font-size="12">plane wave, λ</text>
+      <!-- aperture plane -->
+      <line x1="230" y1="20" x2="230" y2="240" stroke="#1c2740" stroke-width="2"/>
+      <!-- aperture opening -->
+      <rect x="226" y="105" width="8" height="50" fill="#070b14"/>
+      <line x1="230" y1="105" x2="230" y2="155" stroke="#dce3ee" stroke-width="3"/>
+      <!-- D marker -->
+      <g stroke="#f5a65b" stroke-width="1.4">
+        <line x1="248" y1="105" x2="248" y2="155"/>
+        <line x1="244" y1="105" x2="252" y2="105"/>
+        <line x1="244" y1="155" x2="252" y2="155"/>
+      </g>
+      <text x="256" y="134" fill="#f5a65b" font-family="monospace" font-size="13">D</text>
+      <!-- diffracted rays -->
+      <line x1="230" y1="130" x2="660" y2="130" stroke="#55617a" stroke-width="1" stroke-dasharray="4 4"/>
+      <line x1="230" y1="130" x2="660" y2="70" stroke="#7df9a6" stroke-width="1.6"/>
+      <line x1="230" y1="130" x2="660" y2="190" stroke="#7df9a6" stroke-width="1.6"/>
+      <!-- angle arc -->
+      <path d="M 330 130 A 100 100 0 0 0 322 106" fill="none" stroke="#ff5d8f" stroke-width="1.4"/>
+      <text x="340" y="112" fill="#ff5d8f" font-family="monospace" font-size="13">θ</text>
+      <!-- screen -->
+      <line x1="660" y1="30" x2="660" y2="230" stroke="#1c2740" stroke-width="2"/>
+      <text x="612" y="24" fill="#7c8aa5" font-family="monospace" font-size="12">screen</text>
+      <!-- little airy blob on screen -->
+      <circle cx="660" cy="70" r="9" fill="#7df9a6" opacity="0.5"/>
+      <circle cx="660" cy="70" r="4" fill="#e8f7ff"/>
+    </svg>
+  </div>
+  <p>In the far field (the <b>Fraunhofer</b> regime), the diffracted amplitude at angle $\theta$ is the Fourier transform of the aperture. Summing the contributions from every point across the round opening of radius $a=D/2$:</p>
+  $$ E(\theta)\;\propto\;\int_{0}^{a}\!\!\int_{0}^{2\pi} e^{\,i\,k\,r\sin\theta\cos\phi}\; r\,d\phi\,dr, \qquad k=\frac{2\pi}{\lambda}. $$
+  <p class="lead">Here $r,\phi$ are polar coordinates across the aperture, and the exponent is the extra path length each point contributes toward angle $\theta$. The circular symmetry is what pulls a Bessel function out of this integral.</p>
+
+  <!-- ======================================================= -->
+  <h2><span class="num">02</span> The Bessel function appears</h2>
+  <p>The inner integral over the angle $\phi$ is a standard one — it <em>is</em> the definition of the order-zero Bessel function of the first kind:</p>
+  $$ \int_{0}^{2\pi} e^{\,i x\cos\phi}\,d\phi \;=\; 2\pi\,J_0(x). $$
+  <p>That leaves a radial integral over $J_0$. Using the identity $\dfrac{d}{dx}\!\left[x\,J_1(x)\right]=x\,J_0(x)$, which gives $\displaystyle\int_0^{A} J_0(\beta r)\,r\,dr=\frac{A}{\beta}\,J_1(\beta A)$, the radial integral collapses to an order-<em>one</em> Bessel function:</p>
+  $$ E(\theta)\;\propto\;\frac{a}{k\sin\theta}\,J_1\!\big(k\,a\sin\theta\big). $$
+  <p>Define the dimensionless variable</p>
+  $$ u \;\equiv\; k\,a\sin\theta \;=\; \frac{\pi D}{\lambda}\,\sin\theta . $$
+  <p>Intensity is amplitude squared. Normalising so the on-axis intensity is $I_0$ (and using $2J_1(u)/u\to 1$ as $u\to 0$) gives the <b>Airy pattern</b>:</p>
+  <div class="key">
+    <div class="lab">Airy pattern — intensity of a circular aperture</div>
+    $$ I(\theta)=I_0\left[\frac{2\,J_1(u)}{u}\right]^{2},\qquad u=\frac{\pi D}{\lambda}\sin\theta. $$
+  </div>
+
+  <!-- ======================================================= -->
+  <h2><span class="num">03</span> What $J_1$ actually is</h2>
+  <p>The Bessel functions $J_n$ are the well-behaved solutions of <b>Bessel's equation</b>, which shows up whenever a wave problem has circular or cylindrical symmetry — drumheads, waveguides, and here, a round aperture. For order one:</p>
+  $$ x^{2}y'' + x\,y' + (x^{2}-1)\,y = 0, \qquad y=J_1(x). $$
+  <p>It has a clean power-series form,</p>
+  $$ J_1(x)=\sum_{m=0}^{\infty}\frac{(-1)^{m}}{m!\,(m+1)!}\left(\frac{x}{2}\right)^{2m+1} =\frac{x}{2}-\frac{x^{3}}{16}+\frac{x^{5}}{384}-\cdots $$
+  <p>Two features matter for us. First, near the origin $J_1(x)\approx x/2$, so $2J_1(u)/u\to 1$ — that is why the Airy pattern peaks at $I_0$ on axis. Second, like a damped sine, $J_1$ crosses zero over and over, at</p>
+  $$ x = 3.8317,\; 7.0156,\; 10.1735,\; 13.3237,\;\dots $$
+  <p>Each zero of $J_1$ is a <b>dark ring</b> in the diffraction pattern. The very first one, $x=3.8317$, is the edge of the bright central blob.</p>
+
+  <figure>
+    <img src="assets/bessel.png" alt="Plot of Bessel functions J0 and J1 versus x, with the first zero of J1 marked at x = 3.8317." />
+    <figcaption><b>Fig. 1.</b> $J_0$ (cyan) and $J_1$ (amber). Magenta dots mark the zeros of $J_1$; the first, at $x=3.8317$, sets the size of the Airy disk.</figcaption>
+  </figure>
+
+  <!-- ======================================================= -->
+  <h2><span class="num">04</span> The Airy disk and the 1.22</h2>
+  <p>The intensity $\left[2J_1(u)/u\right]^2$ is a bright central disk surrounded by faint rings. About <b>84%</b> of the light lands in that central disk; the rings carry the rest. The first dark ring sits where $J_1$ first vanishes:</p>
+  $$ u = \frac{\pi D}{\lambda}\sin\theta = 3.8317 \;\;\Longrightarrow\;\; \sin\theta_1=\frac{3.8317}{\pi}\,\frac{\lambda}{D}. $$
+  <p>And there it is — evaluating the constant:</p>
+  <div class="key">
+    <div class="lab">The famous constant</div>
+    $$ \frac{3.8317}{\pi}=1.2197\approx 1.22 \qquad\Longrightarrow\qquad \sin\theta_1 = 1.22\,\frac{\lambda}{D}. $$
+  </div>
+  <p class="lead">The 1.22 is nothing more mystical than the first zero of $J_1$ divided by $\pi$. A slit (rectangular aperture) would give a plain $\text{sinc}$ pattern with a factor of 1 instead; the round hole is what supplies the 1.22.</p>
+
+  <figure>
+    <img src="assets/airy_2d.png" alt="Two-dimensional Airy diffraction pattern: a bright central disk with concentric faint rings, first dark ring marked." />
+    <figcaption><b>Fig. 2.</b> The 2-D Airy pattern (log-stretched to reveal the rings). The dashed magenta circle is the first dark ring at $1.22\,\lambda/D$.</figcaption>
+  </figure>
+  <figure>
+    <img src="assets/airy_profile.png" alt="Radial intensity profile of the Airy pattern on linear and logarithmic scales." />
+    <figcaption><b>Fig. 3.</b> A slice through the centre. Top: linear intensity, central peak plus decaying side-lobes. Bottom: the same on a log scale, where the higher-order rings become visible.</figcaption>
+  </figure>
+
+  <!-- ======================================================= -->
+  <h2><span class="num">05</span> The Rayleigh criterion</h2>
+  <p>Now put two incoherent point sources side by side. Each paints its own Airy pattern, and because they are incoherent the detector records the <b>sum</b> of the two intensities. Whether we see two objects or one comes down to whether that sum has a dip in the middle.</p>
+  <p>Lord Rayleigh's convention fixes the threshold at the natural landmark we just found: <b>two points are just resolvable when the peak of one pattern falls on the first dark ring of the other.</b> Their angular separation is therefore</p>
+  <div class="key">
+    <div class="lab">Rayleigh criterion — the diffraction limit</div>
+    $$ \theta_{\text{R}} = 1.22\,\frac{\lambda}{D}\quad(\text{radians}). $$
+  </div>
+
+  <h3>How deep is the dip?</h3>
+  <p>At that separation the two peaks sit at $\pm\theta_\text{R}/2$, i.e. at $u=\pm 3.8317/2 = \pm 1.916$ from the midpoint. Each source contributes, at the midpoint,</p>
+  $$ \left[\frac{2J_1(1.916)}{1.916}\right]^{2}\approx 0.368, $$
+  <p>so the combined intensity at the centre is $2\times0.368=0.735$ of a single peak. The valley therefore sits about</p>
+  $$ 1-0.735 = 0.265 \;\Rightarrow\; \boxed{\,\approx 26\%\,}\text{ below the peaks.} $$
+  <p class="lead">That 26% dip is exactly the number the interactive page reports when you set the slider to Rayleigh — the code and the algebra agree.</p>
+
+  <figure>
+    <img src="assets/three_regimes.png" alt="Three panels showing two point sources well separated (resolvable), at the Rayleigh limit (just resolvable, 26 percent dip), and too close (not resolvable, no dip)." />
+    <figcaption><b>Fig. 4.</b> Left: wide separation, a deep valley — clearly two. Middle: the Rayleigh separation, a shallow but real 26% dip — just resolvable. Right: too close, the valley is gone — one blob.</figcaption>
+  </figure>
+
+  <!-- ======================================================= -->
+  <h2><span class="num">06</span> Below Rayleigh: the Sparrow limit</h2>
+  <p>Rayleigh's line is a useful <em>convention</em>, not a wall in nature. As the sources close in, the dip does not snap to nothing at $1.22\,\lambda/D$; it keeps shrinking. It finally disappears at the <b>Sparrow limit</b>, where the combined profile turns flat at the centre (its second derivative there vanishes), at roughly</p>
+  $$ \theta_{\text{Sparrow}} \approx 0.84\,\frac{\lambda}{D}\;\approx\;0.69\,\theta_{\text{R}}. $$
+  <p>Between Sparrow and Rayleigh a faint dip still exists, so with a clean, low-noise detector you can sometimes do a little better than Rayleigh. With a noisy signal, even the 26% Rayleigh dip can be swamped. Resolution, in the end, is set by diffraction <em>and</em> by how well you can measure a dip.</p>
+
+  <hr/>
+
+  <!-- ======================================================= -->
+  <h2><span class="num">07</span> Why a microscopist cares</h2>
+  <p>This is the ceiling that pushes biology past the optical microscope. With visible light ($\lambda\!\approx\!500$ nm) and a good objective, $1.22\,\lambda/D$ works out to a couple of hundred nanometres — fine for a cell, hopeless for a virus or a strand of DNA. The escape routes all attack the same formula: shrink $\lambda$ (electron microscopy, where the electron wavelength is picometres), or abandon far-field lenses altogether and read the sample by <em>touch</em>. That last route is the atomic force microscope, whose resolution is set by a tip radius rather than by $1.22\,\lambda/D$ — which is why it can resolve the very features this limit hides.</p>
+
+  <div class="cta">
+    <div>
+      <div class="t">See it move</div>
+      <div class="s">Slide the two sources together and watch the 26% dip fill in, live.</div>
+    </div>
+    <a href="index.html">Open the interactive →</a>
+  </div>
+
+  <footer>
+    Figures generated with NumPy / SciPy / Matplotlib. Bessel values from SciPy <code>scipy.special</code>.
+    Airy energy fraction ≈ 83.8% in the central disk.
+  </footer>
+</div>
+</body>
+</html>
