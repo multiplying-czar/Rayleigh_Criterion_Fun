@@ -1,6 +1,4 @@
-# The Rayleigh Criterion — when two points become one
-
-A two-page, dependency-free site about the **diffraction limit of resolution**.
+# The Rayleigh Criterion
 
 - **`index.html`** — an interactive animation. Slide two point sources together and watch the dip between their Airy patterns fade; the Rayleigh criterion marks where it's about to vanish.
 - **`derivation.html`** — the full derivation: Fraunhofer diffraction of a circular aperture, the Bessel function `J₁`, the Airy pattern, where the `1.22` comes from, and the 26% dip worked out by hand, with generated figures.
